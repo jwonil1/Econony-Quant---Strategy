@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>경계전략 2026 vol.1 — 카드뉴스</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=Noto+Sans+KR:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --navy:    #0E1C35;
+  --blue:    #1A3F7A;
+  --mid:     #2A5BA8;
+  --steel:   #3D6FA3;
+  --accent:  #5B8FC7;
+  --pale:    #C8D9EE;
+  --gold:    #B8953A;
+  --gold-lt: #D4B35A;
+  --white:   #FFFFFF;
+  --off:     #F4F6FA;
+  --text:    #1A2740;
+  --sub:     #4A5B78;
+  --muted:   #7A8BA8;
+  --rule:    #D0D9E8;
+
+  /* 고정 카드 크기 */
+  --card-w: 760px;
+  --card-h: 500px;
+  --pad:    28px;
+}
+
+body {
+  background: #07101F;
+  font-family: 'Noto Sans KR', sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 56px 24px 80px;
+  gap: 48px;
+}
+
+/* ── 전체 헤더 ── */
+.site-header {
+  width: var(--card-w);
+  text-align: left;
+  padding-bottom: 28px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.hd-eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 3.5px;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.hd-title {
+  font-family: 'Noto Serif KR', serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.5;
+  margin-bottom: 6px;
+}
+.hd-sub {
+  font-size: 12px;
+  color: rgba(255,255,255,0.38);
+  font-weight: 300;
+  letter-spacing: 0.5px;
+}
+
+/* ── 파트 구분선 ── */
+.part-divider {
+  width: var(--card-w);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: -16px;
+}
+.pd-line { flex:1; height:1px; background:rgba(255,255,255,0.08); }
+.pd-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: rgba(255,255,255,0.22);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* ══════════════════════════════
+   카드 — 고정 760×500
+══════════════════════════════ */
+.card {
+  width: var(--card-w);
+  min-height: var(--card-h);
+  background: var(--white);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  box-shadow: 0 2px 24px rgba(0,0,0,0.45);
+}
+
+/* 상단 헤더 띠 */
+.card-head {
+  background: var(--navy);
+  padding: 16px var(--pad) 14px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.ch-left { display: flex; flex-direction: column; gap: 5px; }
+.ch-num {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: var(--gold-lt);
+  text-transform: uppercase;
+}
+.ch-title {
+  font-family: 'Noto Serif KR', serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+.ch-right {
+  flex-shrink: 0;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding-top: 4px;
+}
+.tag {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  color: rgba(255,255,255,0.45);
+  border: 1px solid rgba(255,255,255,0.18);
+  padding: 3px 9px;
+  white-space: nowrap;
+}
+
+/* 카드 바디 */
+.card-body {
+  flex: 1;
+  padding: 24px var(--pad) 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* 황금 구분선 */
+.gold-rule {
+  width: 32px;
+  height: 2px;
+  background: var(--gold);
+  margin-bottom: 14px;
+  flex-shrink: 0;
+}
+
+/* ── 불릿 행 ── */
+.rows { display: flex; flex-direction: column; gap: 0; flex: 1; }
+.row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.row:last-child { border-bottom: none; }
+
+.row-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--mid);
+  flex-shrink: 0;
+  margin-top: 7px;
+}
+.row-dot.sub { background: var(--muted); width: 4px; height: 4px; margin-left: 14px; margin-top: 8px; }
+
+.row-text {
+  font-size: 12px;
+  color: var(--text);
+  line-height: 1.55;
+  white-space: normal;
+  word-break: keep-all;
+}
+.row-text b {
+  font-weight: 700;
+  color: var(--blue);
+}
+
+/* ── 2컬럼 레이아웃 (불릿 + 표) ── */
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  flex: 1;
+}
+.col { display: flex; flex-direction: column; gap: 0; }
+
+/* ── 표 ── */
+.tbl-wrap { flex: 1; }
+.tbl-caption {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--muted);
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+}
+.tbl thead th {
+  background: var(--navy);
+  color: #fff;
+  padding: 6px 10px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 10.5px;
+  white-space: normal;
+  word-break: keep-all;
+}
+.tbl tbody tr:nth-child(odd)  { background: var(--off); }
+.tbl tbody tr:nth-child(even) { background: var(--white); }
+.tbl td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--text);
+  line-height: 1.4;
+  white-space: normal;
+  word-break: keep-all;
+  font-size: 11px;
+}
+.tbl td:first-child {
+  font-weight: 600;
+  color: var(--blue);
+  font-family: 'DM Mono', monospace;
+  font-size: 10.5px;
+  white-space: nowrap;
+  width: 1%;
+}
+
+/* ── 수치 강조 박스 (가로 3개) ── */
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-shrink: 0;
+}
+.stat-box {
+  background: var(--off);
+  border-top: 3px solid var(--mid);
+  padding: 10px 12px;
+  text-align: center;
+}
+.sv {
+  font-family: 'DM Mono', monospace;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--blue);
+  line-height: 1.2;
+  margin-bottom: 3px;
+  white-space: nowrap;
+}
+.sl {
+  font-size: 10px;
+  color: var(--muted);
+  line-height: 1.4;
+  white-space: normal;
+  word-break: keep-all;
+}
+
+/* ── 4단계 파이프라인 ── */
+.pipeline {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  margin-bottom: 14px;
+  flex-shrink: 0;
+}
+.pipe-step {
+  background: var(--off);
+  border-top: 3px solid var(--mid);
+  padding: 10px 8px;
+  text-align: center;
+  position: relative;
+}
+.pipe-step:not(:last-child)::after {
+  content: '→';
+  position: absolute;
+  right: -8px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 13px;
+  color: var(--muted);
+  z-index: 2;
+}
+.pn { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--muted); margin-bottom: 5px; letter-spacing: 1px; }
+.pm { font-size: 11px; font-weight: 700; color: var(--navy); margin-bottom: 3px; white-space: nowrap; }
+.pd { font-size: 10px; color: var(--sub); line-height: 1.4; white-space: normal; word-break: keep-all; }
+
+/* ── 포지션 신호 ── */
+.sig-rows { display: flex; flex-direction: column; gap: 0; flex: 1; }
+.sig-row {
+  display: grid;
+  grid-template-columns: 72px 170px 1fr;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.sig-row:last-child { border-bottom: none; }
+.sig-badge {
+  font-size: 10px;
+  font-weight: 700;
+  width: 68px;
+  text-align: center;
+  padding: 3px 0;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.s-so  { background: #0E1C35; color: #fff; }
+.s-o   { background: #1A3F7A; color: #fff; }
+.s-wo  { background: #C8D9EE; color: #1A3F7A; }
+.s-n   { background: #EAEEF4; color: #4A5B78; }
+.s-wu  { background: #F5EDD8; color: #7A5A1A; }
+.s-u   { background: #6B3A1A; color: #fff; }
+
+.sig-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: normal;
+  word-break: keep-all;
+}
+.sig-desc {
+  font-size: 11px;
+  color: var(--sub);
+  white-space: normal;
+  word-break: keep-all;
+  line-height: 1.4;
+}
+
+/* ── 3축 박스 ── */
+.axis-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 14px;
+  flex-shrink: 0;
+}
+.axis-box {
+  background: var(--navy);
+  padding: 11px 12px;
+}
+.ax-num { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--accent); margin-bottom: 6px; letter-spacing: 2px; }
+.ax-title { font-size: 12px; font-weight: 700; color: #fff; margin-bottom: 5px; white-space: nowrap; }
+.ax-desc { font-size: 10.5px; color: rgba(255,255,255,0.55); line-height: 1.45; white-space: normal; word-break: keep-all; }
+
+/* ── 카드 푸터 ── */
+.card-foot {
+  padding: 9px var(--pad);
+  border-top: 1px solid var(--rule);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+}
+.cf-left { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--muted); letter-spacing: 1.5px; }
+.cf-right { font-size: 9px; color: var(--muted); }
+
+/* ── 사이트 푸터 ── */
+.site-footer {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: rgba(255,255,255,0.15);
+  text-align: center;
+  margin-top: 8px;
+}
+</style>
+</head>
+<body>
+
+<!-- 헤더 -->
+<div class="site-header">
+  <div class="hd-eyebrow">Sangsangin Securities · Macro Strategy Report · 2026.03.09</div>
+  <div class="hd-title">경계전략 2026 vol.1 — PCA, 묶어서 쪼개보는 업종배분전략</div>
+  <div class="hd-sub">Chief Economist/Strategist 정원일 · 상상인증권 리서치센터 · 카드뉴스 요약</div>
+</div>
+
+<!-- PART 1 구분 -->
+<div class="part-divider">
+  <div class="pd-line"></div>
+  <span class="pd-label">PART 1 · 체제의 재편으로 바뀐 한국 주식시장 해석</span>
+  <div class="pd-line"></div>
+</div>
+
+<!-- ══ CARD 01 ══ -->
+<div class="card">
+  <div class="card-head">
+    <div class="ch-left">
+      <div class="ch-num">CARD 01 · 1-1</div>
+      <div class="ch-title">경제 체제의 구조적 단절: 평균회귀의 오류와 신균형</div>
+    </div>
+    <div class="ch-right">
+      <span class="tag">DSGE</span><span class="tag">REGIME SHIFT</span>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="gold-rule"></div>
+    <div class="stat-row">
+      <div class="stat-box"><div class="sv">~80%</div><div class="sl">구체제 수익률 결정 — 수요·유동성 요인</div></div>
+      <div class="stat-box"><div class="sv">~62%</div><div class="sl">신체제 수익률 결정 — 공급 충격 요인</div></div>
+      <div class="stat-box"><div class="sv">3%+</div><div class="sl">기준금리 수준에서도 성장 지속 확인</div></div>
+    </div>
+    <div class="rows">
+      <div class="row"><div class="row-dot"></div><div class="row-text"><b>문제 제기</b> — 2022년 이후 금리 3% 초과 환경에서도 경제 성장이 지속되며 다수 기관의 침체 전망이 빗나감</div></div>
+      <div class="row"><div class="row-dot"></div><div class="row-text"><b>핵심 진단</b> — 경제 주체들이 고금리 환경에 내생적으로 적응한 결과로 형성된 새로운 균형점으로 판단</div></div>
+      <div class="row"><div class="row-dot"></div><div class="row-text"><b>필립스 곡선 평탄화</b> — 인플레이션 억제에 따른 희생비율이 구조적으로 감소하는 공급 주도 디스인플레이션 진행</div></div>
+      <div class="row"><div class="row-dot"></div><div class="row-text"><b>무형자산 투자의 금리 비탄력성</b> — R&amp;D·소프트웨어 투자가 고금리에서도 감소하지 않는 구조 확인</div></div>
+      <div class="row"><div class="row-dot"></div><div class="row-text"><b>함의</b> — 업종 배분의 기준축이 "금리 민감도"에서 "기술 혁신 연결성과 가격 결정력"으로 이동</div></div>
+    </div>
+  </div>
+  <div class="card-foot">
+    <span class="cf-left">SANGSANGIN SECURITIES · RESEARCH CENTER</span>
+    <span class="cf-right">경계전략 2026 vol.1</span>
+  </div>
+</div>
+
+<!-- ══ CARD 02 ══ -->
+<div class="card">
+  <div class="card-head">
+    <div class="ch-left">
+      <div class="ch-num">CARD 02 · 1-2</div>
+      <div class="ch-title">DSGE 베이지안 추정: 구체제·신체제 파라미터 비교</div>
+    </div>
+    <div class="ch-right"><span class="tag">BAYESIAN</span><span class="tag">IRF</span></div>
+  </div>
+  <div class="card-body">
+    <div class="gold-rule"></div>
+    <div class="tbl-wrap" style="margin-bottom:14px;">
+      <div class="tbl-caption">[표 1] 구체제·신체제 핵심 파라미터 비교 및 경제적 해석</div>
+      <table class="tbl">
+        <thead><tr><th style="width:28%">파라미터</th><th>구체제</th><th>신체제</th><th>경제적 해석</th></tr></thead>
+        <tbody>
+          <tr><td>습관 형성 계수 (h)</td><td>낮음</td><td>상향</td><td>고금리에서도 소비의 하방 경직성 강화</td></tr>
+          <tr><td>기술충격 지속성 (ρ_z)</td><td>낮음</td><td>상향</td><td>AI·디지털 전환이 GDP 레벨을 영구적으로 상향</td></tr>
+          <tr><td>긴축충격 소비 반응</td><td>기준</td><td>약 1/2 수준</td><td>통화정책 전달 경로의 구조적 약화</td></tr>
+          <tr><td>인플레 통제 희생비율</td><td>높음</td><td>감소</td><td>공급 측 생산성 개선으로 디스인플레 비용 감소</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="rows">
+      <div class="row"><div class="row-dot"></div><div class="row-text"><b>분석 틀</b> — 중앙은행 표준 분석틀인 DSGE 모형을 구체제·신체제로 분리하여 베이지안 추정 수행. 사전분포는 Smets &amp; Wouters(2007) 기준 적용</div></div>
+      <div class="row"><div class="row-dot"></div><div class="row-text"><b>충격반응함수(IRF)</b> — 긴축 충격에 대한 소비 반응 경로가 V자형에서 완만한 U자형으로 변화. 기술충격의 GDP 레벨 효과가 일시적 → 영구적으로 전환</div></div>
+      <div class="row"><div class="row-dot"></div><div class="row-text"><b>분산분해</b> — 신체제에서 기업이익 변동의 설명 비중이 수요 충격에서 기술충격 요인으로 이동. 수요 요인의 기여 비중 감소 확인</div></div>
+    </div>
+  </div>
+  <div class="card-foot">
+    <span class="cf-left">SANGSANGIN SECURITIES · RESEARCH CENTER</span>
+    <span class="cf-right">경계전략 2026 vol.1</span>
+  </div>
+</div>
+
+<!-- ══ CARD 03 ══ -->
+<div class="card">
+  <div class="card-head">
+    <div class="ch-left">
+      <div class="ch-num">CARD 03 · 1-3</div>
+      <div class="ch-title">업종 수익률 결정구조의 체제별 변화: 인과 네트워크 분석</div>
+    </div>
+    <div class="ch-right"><span class="tag">GRANGER</span><span class="tag">NETWORK</span></div>
+  </div>
+  <div class="card-body">
+    <div class="gold-rule"></div>
+    <div class="stat-row">
+      <div class="stat-box"><div class="sv">83→17</div><div class="sl">유의 인과 링크 (구체제→신체제)</div></div>
+      <div class="stat-box"><div class="sv">11.8%→2.4%</div><div class="sl">연결밀도 (구체제→신체제)</div></div>
+      <div class="stat-box"><div class="sv">−9→+5</div><div class="sl">소매유통 Net Degree 변화</div></div>
+    </div>
+    <div class="rows" style="margin-bottom:0; flex:0 0 auto;">
+      <div class="row"><div class="row-dot"></div><div class="row-text"><b>구체제 구조</b> — IT가전·반도체·철강 등 수출 제조업이 내수 소비재로 파급되는 하향식 순환매 위계</div></div>
+      <div class="row"><div class="row-dot"></div><div class="row-text"><b>신체제 구조</b> — 유의 인과 링크 83→17개로 감소, 연결밀도 2.4%로 구체제 대비 하락. 위계 구조 이완</div></div>
+      <div class="row"><div class="row-dot"></div><div class="row-text"><b>주요 역전</b> — 소매유통이 구체제 최대 수신(Net −9)에서 신체제 최대 발신(Net +5)으로 전환</div></div>
+    </div>
+    <div class="axis-row">
+      <div class="axis-box"><div class="ax-num">AXIS 01</div><div class="ax-title">기술 혁신 속도</div><div class="ax-desc">금리보다 기술 선점 효과가 투자 결정 요인으로 부상</div></div>
+      <div class="axis-box"><div class="ax-num">AXIS 02</div><div class="ax-title">가격 결정력</div><div class="ax-desc">비용 전가 능력 유무에 따른 업종 간 마진 차별화</div></div>
+      <div class="axis-box"><div class="ax-num">AXIS 03</div><div class="ax-title">업종 내 차별화</div><div class="ax-desc">한계 기업 퇴출에 따른 우량 기업의 시장 지배력 확대</div></div>
+    </div>
+  </div>
+  <div class="card-foot">
+    <span class="cf-left">SANGSANGIN SECURITIES · RESEARCH CENTER</span>
+    <span class="cf-right">경계전략 2026 vol.1</span>
+  </div>
+</div>
+
+<!-- PART 2 구분 -->
+<div class="part-divider">
+  <div class="pd-line"></div>
+  <span class="pd-label">PART 2 · 주성분 국면을 통한 업종배분전략</span>
+  <div class="pd-line"></div>
+</div>
+
+<!-- ══ CARD 04 ══ -->
+<div class="card">
+  <div class="card-head">
+    <div class="ch-left">
+      <div class="ch-num">CARD 04 · 2-1</div>
+      <div class="ch-title">분석 설계: 주성분 분석 기반 업종배분 모형의 구성</div>
+    </div>
+    <div class="ch-right"><span class="tag">PCA</span><span class="tag">WI26</span></div>
+  </div>
+  <div class="card-body">
+    <div class="gold-rule"></div>
+    <div class="two-col">
+      <div class="col">
+        <div class="rows">
+          <div class="row"><div class="row-dot"></div><div class="row-text"><b>모형 배경</b> — 기존 자산배분 PCA 모형을 KOSPI WI26 26개 업종 배분으로 확장 적용</div></div>
+          <div class="row"><div class="row-dot"></div><div class="row-text"><b>문제 인식</b> — 신체제에서 거시 신호 변수가 다변화되고 동일 변수가 업종별로 반대 방향으로 작동하는 사례 확인</div></div>
+          <div class="row"><div class="row-dot"></div><div class="row-text"><b>차별점 ①</b> — 기술혁신·금융구조·수급 채널에 대응하는 변수 체계를 이론적으로 구성하여 변수 선정의 근거 명확화</div></div>
+          <div class="row"><div class="row-dot"></div><div class="row-text"><b>차별점 ②</b> — 반도체 수출 YoY, LME 구리·니켈, 납사, VKOSPI 등 WI26 핵심 드라이버를 국내 특화 변수로 추가</div></div>
+          <div class="row"><div class="row-dot"></div><div class="row-text"><b>차별점 ③</b> — 매크로 팩터 → 시장 구조 변수 → 업종 수익률의 순차적 전달 경로를 2단계로 분리 검증</div></div>
+          <div class="row"><div class="row-dot"></div><div class="row-text"><b>분석 범위</b> — 50개 거시변수, 26개 업종, 2012~2025년 168개월 월별 시계열</div></div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="tbl-wrap">
+          <div class="tbl-caption">[참고] 50개 거시변수 채널별 구성</div>
+          <table class="tbl">
+            <thead><tr><th>채널</th><th>대표 변수</th><th>수</th></tr></thead>
+            <tbody>
+              <tr><td>글로벌 경기</td><td>WTI, BDI, LME 구리·니켈, ISM</td><td>12개</td></tr>
+              <tr><td>금융·통화</td><td>미국 2·10년물, 국고채, MOVE</td><td>10개</td></tr>
+              <tr><td>물가·공급망</td><td>CPI, PCE, GSCPI, 납사</td><td>9개</td></tr>
+              <tr><td>외환·변동성</td><td>원달러 내재변동성, VIX, VKOSPI</td><td>7개</td></tr>
+              <tr><td>지정학·심리</td><td>GPR, OECD CLI, 소비자심리</td><td>7개</td></tr>
+              <tr><td>국내 실물</td><td>반도체 수출 YoY, 설비투자, 수출</td><td>5개</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card-foot">
+    <span class="cf-left">SANGSANGIN SECURITIES · RESEARCH CENTER</span>
+    <span class="cf-right">경계전략 2026 vol.1</span>
+  </div>
+</div>
+
+<!-- ══ CARD 05 ══ -->
+<div class="card">
+  <div class="card-head">
+    <div class="ch-left">
+      <div class="ch-num">CARD 05 · 2-2</div>
+      <div class="ch-title">6대 거시 팩터 추출: PCA + Varimax 회전</div>
+    </div>
+    <div class="ch-right"><span class="tag">VARIMAX</span><span class="tag">EIGENVALUE</span></div>
+  </div>
+  <div class="card-body">
+    <div class="gold-rule"></div>
+    <div class="rows" style="flex: 0 0 auto; margin-bottom: 14px;">
+      <div class="row"><div class="row-dot"></div><div class="row-text"><b>팩터 수 결정</b> — Kaiser 기준(고유값 &gt;1) 충족 및 누적 설명력 58.9% 달성 지점에서 6개 채택. Varimax 회전으로 팩터 간 설명력을 균등 배분하여 경제적 해석 가능성 제고</div></div>
+      <div class="row"><div class="row-dot"></div><div class="row-text"><b>F1 주목</b> — 전체 분산의 18.6%를 설명하며, 이후 업종 민감도 분석에서 체제 간 방향역전이 가장 뚜렷하게 나타나는 팩터</div></div>
+    </div>
+    <div class="tbl-wrap">
+      <div class="tbl-caption">[표 2] 6대 주성분 팩터 정의 및 핵심 구성 변수</div>
+      <table class="tbl">
+        <thead><tr><th>팩터</th><th>명칭</th><th>설명력</th><th>핵심 구성 변수</th></tr></thead>
+        <tbody>
+          <tr><td>F1</td><td>글로벌 실물경기 사이클</td><td>18.6%</td><td>LME 구리, WTI, BDI, 한국 수출 YoY, ISM 제조업</td></tr>
+          <tr><td>F2</td><td>인플레이션·공급망 압력</td><td>10.8%</td><td>GSCPI, CPI-PCE 스프레드, 중국 PMI 서비스(−)</td></tr>
+          <tr><td>F3</td><td>안전자산 선호</td><td>10.4%</td><td>금 YoY, GPR 지정학 리스크, OECD CLI(−)</td></tr>
+          <tr><td>F4</td><td>금리 사이클</td><td>7.1%</td><td>미국 2·10년물, 국고채 3·10년 동조화</td></tr>
+          <tr><td>F5</td><td>원화·FX 변동성</td><td>6.4%</td><td>원달러 내재변동성, VIX(−)</td></tr>
+          <tr><td>F6</td><td>신용 스트레스</td><td>5.6%</td><td>VKOSPI, MOVE, 설비투자 YoY(−)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card-foot">
+    <span class="cf-left">SANGSANGIN SECURITIES · RESEARCH CENTER</span>
+    <span class="cf-right">경계전략 2026 vol.1</span>
+  </div>
+</div>
+
+<!-- ══ CARD 06 ══ -->
+<div class="card">
+  <div class="card-head">
+    <div class="ch-left">
+      <div class="ch-num">CARD 06 · 2-3</div>
+      <div class="ch-title">거시 팩터 → KOSPI 시장 구조 변수: 체제별 회귀 및 Chow Test</div>
+    </div>
+    <div class="ch-right"><span class="tag">CHOW TEST</span><span class="tag">OLS</span></div>
+  </div>
+  <div class="card-body">
+    <div class="gold-rule"></div>
+    <div class="rows" style="flex:0 0 auto; margin-bottom:14px;">
+      <div class="row"><div class="row-dot"></div><div class="row-text"><b>핵심 발견 ①</b> — 구체제의 지배 채널(F3 안전자산선호)이 신체제에서 FX변동성(F5)으로 전환. ERP·스타일 스프레드 모두 영향</div></div>
+      <div class="row"><div class="row-dot"></div><div class="row-text"><b>핵심 발견 ②</b> — 금리-EPS 관계 부호 반전. 구체제(−)에서 신체제(+)로 전환. 금리 상승의 맥락 해석이 중요해짐</div></div>
+    </div>
+    <div class="tbl-wrap">
+      <div class="tbl-caption">[표 3] 체제별 핵심 팩터 채널 변화 및 Chow Test 결과</div>
+      <table class="tbl">
+        <thead><tr><th style="width:18%">종속변수</th><th>구체제 지배 팩터</th><th>신체제 지배 팩터</th><th>Chow Test</th></tr></thead>
+        <tbody>
+          <tr><td>외국인 순매수</td><td>F3 안전자산선호(−)</td><td>F5 FX변동성(−)</td><td>p=0.371 부분변화</td></tr>
+          <tr><td>선행 EPS 변화율</td><td>F4 금리사이클(−)</td><td>F4 금리사이클(+) 부호반전</td><td>p=0.250 부분변화</td></tr>
+          <tr><td>ERP</td><td>F3 안전자산선호(+)</td><td>F5 FX변동성(+)</td><td>p=0.000 *** 전면변화</td></tr>
+          <tr><td>성장/가치 스프레드</td><td>F3·F5·F6</td><td>F5 FX변동성 중심</td><td>p=0.000 *** 전면변화</td></tr>
+          <tr><td>업종 간 분산도</td><td>없음</td><td>F3 지정학리스크(−)</td><td>p=0.056 * 부분변화</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card-foot">
+    <span class="cf-left">SANGSANGIN SECURITIES · RESEARCH CENTER</span>
+    <span class="cf-right">경계전략 2026 vol.1</span>
+  </div>
+</div>
+
+<!-- ══ CARD 07 ══ -->
+<div class="card">
+  <div class="card-head">
+    <div class="ch-left">
+      <div class="ch-num">CARD 07 · 2-4</div>
+      <div class="ch-title">업종별 민감도 구조 변화: 크기 확대 및 방향 역전</div>
+    </div>
+    <div class="ch-right"><span class="tag">HEATMAP</span><span class="tag">SENSITIVITY</span></div>
+  </div>
+  <div class="card-body">
+    <div class="gold-rule"></div>
+    <div class="stat-row">
+      <div class="stat-box"><div class="sv">8.7×</div><div class="sl">F1 실물경기 민감도 증폭 (구→신)</div></div>
+      <div class="stat-box"><div class="sv">3.6×</div><div class="sl">F2 인플레이션 민감도 증폭</div></div>
+      <div class="stat-box"><div class="sv">3.1×</div><div class="sl">F3 안전자산선호 민감도 증폭</div></div>
+    </div>
+    <div class="tbl-wrap">
+      <div class="tbl-caption">[표 4] 주요 업종 F1 실물경기 민감도 체제별 방향 변화</div>
+      <table class="tbl">
+        <thead><tr><th style="width:16%">업종</th><th>구체제 방향</th><th>신체제 방향</th><th>해석</th></tr></thead>
+        <tbody>
+          <tr><td>반도체</td><td>음(−)</td><td>양(+)으로 전환</td><td>글로벌 AI·반도체 수요 사이클과의 연계 강화</td></tr>
+          <tr><td>조선</td><td>양(+)</td><td>음(−)으로 전환</td><td>전통 경기민감 연계 구조 약화</td></tr>
+          <tr><td>철강</td><td>양(+)</td><td>음(−)으로 전환</td><td>중국 수요 의존 구조 약화</td></tr>
+          <tr><td>소매유통</td><td>수신 집중</td><td>발신으로 전환</td><td>내수 소비 모멘텀의 선행 위상 확인</td></tr>
+          <tr><td>건강관리</td><td>양(+) 유지</td><td>방향 유지</td><td>체제 전환에 상대적으로 강건한 구조</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card-foot">
+    <span class="cf-left">SANGSANGIN SECURITIES · RESEARCH CENTER</span>
+    <span class="cf-right">경계전략 2026 vol.1</span>
+  </div>
+</div>
+
+<!-- ══ CARD 08 ══ -->
+<div class="card">
+  <div class="card-head">
+    <div class="ch-left">
+      <div class="ch-num">CARD 08 · 2-5</div>
+      <div class="ch-title">4단계 파이프라인: PCA → JS수축 → BL합성 → IR-MIP 최적화</div>
+    </div>
+    <div class="ch-right"><span class="tag">BLACK-LITTERMAN</span><span class="tag">IR-MIP</span></div>
+  </div>
+  <div class="card-body">
+    <div class="gold-rule"></div>
+    <div class="pipeline">
+      <div class="pipe-step"><div class="pn">STEP 1</div><div class="pm">PCA / Varimax</div><div class="pd">다중공선성 제거, 6개 독립팩터 추출</div></div>
+      <div class="pipe-step"><div class="pn">STEP 2</div><div class="pm">OLS + JS수축</div><div class="pd">체제별 업종 민감도 추정, 극단값 억제</div></div>
+      <div class="pipe-step"><div class="pn">STEP 3</div><div class="pm">Black-Litterman</div><div class="pd">시장균형 π와 모형전망 Q 베이지안 결합</div></div>
+      <div class="pipe-step"><div class="pn">STEP 4</div><div class="pm">IR-MIP 최적화</div><div class="pd">정보비율 극대화 제약하 최적 비중 도출</div></div>
+    </div>
+    <div class="rows">
+      <div class="row"><div class="row-dot"></div><div class="row-text"><b>설계 원칙</b> — 각 단계가 이전 단계의 추정 불안정성을 흡수하고 정제된 입력을 다음 단계로 전달하는 순차 구조</div></div>
+      <div class="row"><div class="row-dot"></div><div class="row-text"><b>JS 수축의 역할</b> — OLS 극단 추정값을 전체 평균 방향으로 수축. 개별 추정 정밀도보다 포트폴리오 수준의 안정성 제고가 목적</div></div>
+      <div class="row"><div class="row-dot"></div><div class="row-text"><b>BL의 역할</b> — 순수 계량 전망과 시장 균형(시총 비중) 사이의 과도한 이탈을 조정. τ 파라미터로 모형 전망과 균형 수익률의 결합 비율을 제어</div></div>
+      <div class="row"><div class="row-dot"></div><div class="row-text"><b>IR-MIP 제약 구조</b> — 개별 업종 비중 상한 설정 및 총합 100% 조건 부과. 정보비율 극대화가 1차 목적함수, 비중 분산 최소화가 2차 조건</div></div>
+      <div class="row"><div class="row-dot"></div><div class="row-text"><b>Look-ahead bias 방지</b> — 구체제 파라미터는 2014~2019년, 신체제 파라미터는 2022~2023년 데이터만으로 각각 추정하여 미래 정보 누출 차단</div></div>
+    </div>
+  </div>
+  <div class="card-foot">
+    <span class="cf-left">SANGSANGIN SECURITIES · RESEARCH CENTER</span>
+    <span class="cf-right">경계전략 2026 vol.1</span>
+  </div>
+</div>
+
+<!-- ══ CARD 09 ══ -->
+<div class="card">
+  <div class="card-head">
+    <div class="ch-left">
+      <div class="ch-num">CARD 09 · 2-6</div>
+      <div class="ch-title">백테스트 성과 검증 (2014~2025)</div>
+    </div>
+    <div class="ch-right"><span class="tag">OUT-OF-SAMPLE</span><span class="tag">BACKTEST</span></div>
+  </div>
+  <div class="card-body">
+    <div class="gold-rule"></div>
+    <div class="tbl-wrap">
+      <div class="tbl-caption">[표 6] 구간별 전략 성과 비교 (KOSPI 벤치마크 대비 누적 초과수익)</div>
+      <table class="tbl">
+        <thead><tr><th style="width:18%">구간</th><th>전략A (신체제 BL-MIP)</th><th>전략B (혼합 BL-MIP)</th><th>전략C (단순 PCA)</th><th>주요 시사점</th></tr></thead>
+        <tbody>
+          <tr><td>구체제 IS</td><td>+16.0%p / IR 0.296</td><td>+16.0%p / IR 0.296</td><td>+20.5%p / IR 0.410</td><td>단순 전략도 유효</td></tr>
+          <tr><td>팬데믹</td><td>+3.0%p / IR 0.096</td><td>+3.0%p / IR 0.096</td><td>−9.4%p / IR −0.393</td><td>BL의 극단 전망 완충</td></tr>
+          <tr><td>긴축충격기</td><td>−9.6%p</td><td>+1.1%p</td><td>−4.0%p</td><td>전환기 파라미터 한계</td></tr>
+          <tr><td>신체제 OOS ★</td><td>+23.9%p / IR 0.646</td><td>+11.4%p / IR 0.483</td><td>−0.5%p / IR −0.024</td><td>체제 인식이 성과 직결</td></tr>
+          <tr><td>전체 기간</td><td>+33.2%p / IR 0.209</td><td>+31.5%p / IR 0.240</td><td>+6.6%p / IR 0.058</td><td>최적화 단계 누적 우위</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="rows" style="margin-top:14px;">
+      <div class="row"><div class="row-dot"></div><div class="row-text"><b>OOS 성과 구조</b> — 26개 업종 중 18개에서 방향 예측 적중. 조선·반도체·은행이 주요 양(+) 기여 업종</div></div>
+      <div class="row"><div class="row-dot"></div><div class="row-text"><b>수익 비대칭성</b> — 월 단위 승률 45~47% 수준이나 수익 구간의 크기가 손실 구간을 상회하는 구조. 신체제 OOS 전략A 승률 58.3%</div></div>
+    </div>
+  </div>
+  <div class="card-foot">
+    <span class="cf-left">SANGSANGIN SECURITIES · RESEARCH CENTER</span>
+    <span class="cf-right">경계전략 2026 vol.1</span>
+  </div>
+</div>
+
+<!-- ══ CARD 10 ══ -->
+<div class="card">
+  <div class="card-head">
+    <div class="ch-left">
+      <div class="ch-num">CARD 10 · 2-7</div>
+      <div class="ch-title">현시점 포트폴리오 포지션 (2026년 3월 기준)</div>
+    </div>
+    <div class="ch-right"><span class="tag">PORTFOLIO</span><span class="tag">WI26</span></div>
+  </div>
+  <div class="card-body">
+    <div class="gold-rule"></div>
+    <div class="rows" style="flex:0 0 auto; margin-bottom:12px;">
+      <div class="row"><div class="row-dot"></div><div class="row-text"><b>산출 방법</b> — 신체제 파라미터 기반 BL 합성 기대수익률을 IR-MIP에 투입하여 최적 비중 도출</div></div>
+    </div>
+    <div class="sig-rows">
+      <div class="sig-row"><span class="sig-badge s-so">★★ 강오버</span><span class="sig-name">반도체</span><span class="sig-desc">+11.87%p (시총 32.8% → 최적 44.7%) — 신체제 F1 민감도 방향 전환(음→양) 및 절대값 확대</span></div>
+      <div class="sig-row"><span class="sig-badge s-o">★ 오버</span><span class="sig-name">상사·자본재, 운송</span><span class="sig-desc">+4~6%p 수준 — 실물경기 요인 수혜 업종</span></div>
+      <div class="sig-row"><span class="sig-badge s-wo">▲ 약오버</span><span class="sig-name">자동차, 미디어·교육, 호텔·레저</span><span class="sig-desc">+1~3%p 수준</span></div>
+      <div class="sig-row"><span class="sig-badge s-n">━ 중립</span><span class="sig-name">철강, 디스플레이, 은행, 건설 등</span><span class="sig-desc">±1%p 이내 — 팩터 방향성 불명확</span></div>
+      <div class="sig-row"><span class="sig-badge s-wu">▼ 약언더</span><span class="sig-name">보험, 필수소비재, 화장품·의류, 조선</span><span class="sig-desc">−1~2%p 수준</span></div>
+      <div class="sig-row"><span class="sig-badge s-u">★ 언더</span><span class="sig-name">기계, 건강관리</span><span class="sig-desc">−3~5%p 수준 — BL 합성 기대수익률이 전체 업종 중 하위권</span></div>
+    </div>
+  </div>
+  <div class="card-foot">
+    <span class="cf-left">SANGSANGIN SECURITIES · RESEARCH CENTER</span>
+    <span class="cf-right">경계전략 2026 vol.1</span>
+  </div>
+</div>
+
+<div class="site-footer">
+  SANGSANGIN SECURITIES RESEARCH CENTER · CHIEF ECONOMIST/STRATEGIST WONIL JEONG · 2026.03.09
+</div>
+
+</body>
+</html>
